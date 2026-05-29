@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo de Abastecimento — Zona M2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --orange: #EE4D2D;
+    --orange-light: #FFF0ED;
+    --orange-mid: #FFD5CC;
+    --blue: #1A56DB;
+    --blue-light: #EBF5FF;
+    --blue-mid: #C3DDFD;
+    --gray-dark: #1F2A37;
+    --gray: #6B7280;
+    --gray-light: #F9FAFB;
+    --gray-border: #E5E7EB;
+    --white: #FFFFFF;
+    --green: #0E9F6E;
+    --green-light: #E6F9F1;
+  }
+  html, body {
+    width: 1280px;
+    min-height: 900px;
+    font-family: 'DM Sans', sans-serif;
+    background: #F4F6F9;
+    color: var(--gray-dark);
+  }
+  .page {
+    width: 1280px;
+    background: #F4F6F9;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--gray-border);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .brand-badge {
+    background: var(--orange);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-titles h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-dark);
+  }
+  .header-titles .subtitle {
+    font-size: 11.5px;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+  .header-badges { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-orange { background: var(--orange-light); color: var(--orange); border: 1px solid var(--orange-mid); }
+  .badge-blue   { background: var(--blue-light);   color: var(--blue);   border: 1px solid var(--blue-mid); }
+  .badge-green  { background: var(--green-light);  color: var(--green);  border: 1px solid #A3D9C8; }
+
+  /* EXEC BAR */
+  .exec-bar {
+    background: linear-gradient(90deg, #1A56DB 0%, #1E429F 100%);
+    border-radius: 10px;
+    padding: 11px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+  }
+  .exec-bar i { font-size: 16px; opacity: 0.8; flex-shrink: 0; }
+  .exec-bar p { font-size: 12px; font-weight: 400; line-height: 1.5; opacity: 0.95; }
+
+  /* MAIN BODY */
+  .main-content {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* FLOW SECTION */
+  .flow-section {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 22px 24px;
+    border: 1px solid var(--gray-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-border);
+  }
+
+  /* ── CONTINUOUS LOOP TRACK ── */
+  .track-wrapper {
+    position: relative;
+    padding-bottom: 48px; /* space for return arrow row */
+  }
+
+  /* Top row: steps */
+  .steps-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .step-cell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  /* Connector line between steps (top level) */
+  .step-cell + .step-cell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 52px; /* center of icon area */
+    width: 0;
+    height: 0;
+  }
+
+  .step-card {
+    background: var(--gray-light);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 14px 10px 12px;
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-height: 148px;
+    position: relative;
+    transition: box-shadow 0.18s, transform 0.18s;
+  }
+  .step-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.1); transform: translateY(-2px); }
+
+  .step-number {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--white);
+    box-shadow: 0 2px 6px rgba(238,77,45,0.3);
+    z-index: 2;
+  }
+
+  .step-icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 4px; flex-shrink: 0;
+  }
+  .step-icon-wrap i { font-size: 18px; }
+  .icon-orange { background: var(--orange-light); color: var(--orange); }
+  .icon-blue   { background: var(--blue-light);   color: var(--blue); }
+  .icon-green  { background: var(--green-light);  color: var(--green); }
+  .icon-purple { background: #F3E8FF; color: #7C3AED; }
+  .icon-teal   { background: #E0FDFA; color: #0D9488; }
+
+  .step-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.5px; font-weight: 700;
+    color: var(--gray-dark);
+    line-height: 1.3;
+  }
+  .step-desc {
+    font-size: 10px; color: var(--gray);
+    line-height: 1.5;
+  }
+  .step-tag {
+    margin-top: auto;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 9px; font-weight: 600;
+  }
+
+  /* ── HORIZONTAL ARROW BETWEEN CARDS ── */
+  .h-arrow {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; flex-shrink: 0;
+    position: relative;
+    top: 58px; /* vertically align with icon center */
+    align-self: flex-start;
+  }
+
+  /* ── RETURN PATH (bottom) ── */
+  .return-path {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 48px;
+    pointer-events: none;
+  }
+  .return-path svg { width: 100%; height: 48px; display: block; }
+
+  /* ── KPI BAR BELOW FLOW ── */
+  .kpi-bar {
+    background: var(--gray-light);
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    margin-top: 18px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kpi-item { text-align: center; }
+  .kpi-item .kn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px; font-weight: 700;
+  }
+  .kpi-item .kl { font-size: 10px; color: var(--gray); margin-top: 1px; }
+  .kpi-div { width: 1px; height: 32px; background: var(--gray-border); }
+  .kpi-note { font-size: 11px; color: var(--gray); max-width: 300px; text-align: center; line-height: 1.5; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .s-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--gray-border);
+  }
+  .s-card-title {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .s-card-title i { font-size: 12px; }
+
+  .big-n { text-align: center; margin: 4px 0 8px; }
+  .big-n .n { font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: var(--orange); line-height: 1; }
+  .big-n .l { font-size: 10px; color: var(--gray); margin-top: 2px; }
+
+  .krow {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-border);
+    font-size: 11px;
+  }
+  .krow:last-child { border-bottom: none; }
+  .krow-label { color: var(--gray); display: flex; align-items: center; gap: 6px; }
+  .krow-label i { color: var(--orange); font-size: 11px; }
+  .krow-val { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--gray-dark); }
+  .krow-val span { font-size: 9px; font-weight: 500; color: var(--gray); }
+
+  .freq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .freq-item {
+    background: var(--gray-light);
+    border-radius: 8px; padding: 9px 8px;
+    text-align: center; border: 1px solid var(--gray-border);
+  }
+  .freq-item .fi { font-size: 17px; margin-bottom: 2px; }
+  .freq-item .ft { font-size: 9px; font-weight: 700; color: var(--gray-dark); text-transform: uppercase; letter-spacing: 0.4px; }
+  .freq-item .fv { font-size: 9.5px; color: var(--gray); margin-top: 1px; }
+
+  .obj-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-border);
+    font-size: 10.5px; color: var(--gray-dark);
+  }
+  .obj-item:last-child { border-bottom: none; }
+  .obj-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* loop pulse animation */
+  @keyframes dashMove {
+    to { stroke-dashoffset: -40; }
+  }
+  .loop-line { animation: dashMove 2s linear infinite; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="brand-badge"><i class="fa-solid fa-warehouse"></i>M2</div>
+      <div class="header-titles">
+        <h1>Fluxo de Abastecimento — Zona M2</h1>
+        <p class="subtitle">Otimização dos itens SemiTotable próximos ao Checking para ganho de produtividade operacional</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <div class="badge badge-orange"><i class="fa-solid fa-rotate" style="margin-right:4px"></i>Fluxo Contínuo</div>
+      <div class="badge badge-blue"><i class="fa-solid fa-chart-line" style="margin-right:4px"></i>Indicador Diário</div>
+      <div class="badge badge-green"><i class="fa-solid fa-shield-check" style="margin-right:4px"></i>Auditoria 2d</div>
+    </div>
+  </div>
+
+  <!-- EXEC BAR -->
+  <div class="exec-bar">
+    <i class="fa-solid fa-circle-info"></i>
+    <p>A estratégia visa garantir maior disponibilidade dos itens de maior giro na zona M2, reduzindo deslocamentos operacionais e aumentando eficiência no fluxo de fulfillment. O modelo opera em ciclo contínuo — ao concluir a auditoria, o fluxo retorna automaticamente à análise da curva para a próxima semana.</p>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- FLOW SECTION -->
+    <div class="flow-section">
+      <div class="section-label"><i class="fa-solid fa-arrows-rotate"></i>Ciclo Contínuo de Abastecimento — 6 Etapas</div>
+
+      <div class="track-wrapper" id="trackWrapper">
+
+        <!-- STEPS ROW -->
+        <div class="steps-row" id="stepsRow">
+
+          <!-- 1 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">1</div>
+              <div class="step-icon-wrap icon-orange"><i class="fa-solid fa-chart-bar"></i></div>
+              <div class="step-title">Análise Curva A e SA</div>
+              <div class="step-desc">Análise semanal dos itens SemiTotable de maior giro.</div>
+              <div class="step-tag badge badge-orange">Semanal</div>
+            </div>
+          </div>
+
+          <!-- arrow -->
+          <div class="h-arrow">
+            <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+              <path d="M0 8H22M22 8L15 2M22 8L15 14" stroke="#EE4D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 2 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">2</div>
+              <div class="step-icon-wrap icon-blue"><i class="fa-solid fa-boxes-stacked"></i></div>
+              <div class="step-title">Validação Capacidade M2</div>
+              <div class="step-desc">Verificação da ocupação atual e necessidade de reposição.</div>
+              <div class="step-tag badge badge-blue">Verificação</div>
+            </div>
+          </div>
+
+          <!-- arrow -->
+          <div class="h-arrow">
+            <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+              <path d="M0 8H22M22 8L15 2M22 8L15 14" stroke="#EE4D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 3 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">3</div>
+              <div class="step-icon-wrap icon-purple"><i class="fa-solid fa-file-circle-plus"></i></div>
+              <div class="step-title">Criação da Ordem</div>
+              <div class="step-desc">Geração da ordem e direcionamento do REP para execução.</div>
+              <div class="step-tag" style="background:#F3E8FF;color:#7C3AED;border:1px solid #DDD6FE;border-radius:20px;font-size:9px;font-weight:600;padding:2px 9px;">Geração</div>
+            </div>
+          </div>
+
+          <!-- arrow -->
+          <div class="h-arrow">
+            <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+              <path d="M0 8H22M22 8L15 2M22 8L15 14" stroke="#EE4D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 4 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">4</div>
+              <div class="step-icon-wrap icon-teal"><i class="fa-solid fa-truck-ramp-box"></i></div>
+              <div class="step-title">Abastecimento Operacional</div>
+              <div class="step-desc">Execução semanal do abastecimento físico da zona M2.</div>
+              <div class="step-tag" style="background:#E0FDFA;color:#0D9488;border:1px solid #99F6E4;border-radius:20px;font-size:9px;font-weight:600;padding:2px 9px;">Execução</div>
+            </div>
+          </div>
+
+          <!-- arrow -->
+          <div class="h-arrow">
+            <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+              <path d="M0 8H22M22 8L15 2M22 8L15 14" stroke="#EE4D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 5 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">5</div>
+              <div class="step-icon-wrap icon-blue"><i class="fa-solid fa-gauge-high"></i></div>
+              <div class="step-title">Monitoramento Diário</div>
+              <div class="step-desc">Divulgação diária do indicador de ocupação da zona M2.</div>
+              <div class="step-tag badge badge-blue">Diário</div>
+            </div>
+          </div>
+
+          <!-- arrow -->
+          <div class="h-arrow">
+            <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+              <path d="M0 8H22M22 8L15 2M22 8L15 14" stroke="#EE4D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 6 -->
+          <div class="step-cell">
+            <div class="step-card">
+              <div class="step-number">6</div>
+              <div class="step-icon-wrap icon-green"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div class="step-title">Auditoria Operacional</div>
+              <div class="step-desc">Validação física pelos coordenadores a cada 2 dias.</div>
+              <div class="step-tag badge badge-green">A cada 2 dias</div>
+            </div>
+          </div>
+
+        </div><!-- /steps-row -->
+
+        <!-- RETURN PATH SVG — drawn by JS after layout -->
+        <div class="return-path">
+          <svg id="returnSvg" viewBox="0 0 900 48" preserveAspectRatio="none">
+            <defs>
+              <marker id="arrowBack" viewBox="0 0 10 10" refX="2" refY="5"
+                markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M8 1L2 5L8 9" fill="none" stroke="#1A56DB" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+            <!-- Step 6 right-side down leg -->
+            <line id="legRight" x1="0" y1="0" x2="0" y2="28"
+              stroke="#1A56DB" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <!-- Bottom horizontal return -->
+            <line id="legBottom" x1="0" y1="28" x2="0" y2="28"
+              stroke="#1A56DB" stroke-width="1.5" stroke-dasharray="5 4"
+              class="loop-line" marker-start="url(#arrowBack)"/>
+            <!-- Step 1 left-side up leg -->
+            <line id="legLeft" x1="0" y1="28" x2="0" y2="0"
+              stroke="#1A56DB" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <!-- Cycle label -->
+            <text id="cycleLabel" x="450" y="44"
+              text-anchor="middle" font-family="DM Sans, sans-serif"
+              font-size="9" fill="#1A56DB" font-weight="600" letter-spacing="1">
+              ↻  REINICIA CICLO SEMANALMENTE
+            </text>
+          </svg>
+        </div>
+
+      </div><!-- /track-wrapper -->
+
+      <!-- KPI BAR -->
+      <div class="kpi-bar">
+        <div class="kpi-item">
+          <div class="kn" style="color:var(--blue)">26</div>
+          <div class="kl">Posições M2</div>
+        </div>
+        <div class="kpi-div"></div>
+        <div class="kpi-item">
+          <div class="kn" style="color:var(--blue)">25</div>
+          <div class="kl">Produtos / Posição</div>
+        </div>
+        <div class="kpi-div"></div>
+        <div class="kpi-item">
+          <div class="kn" style="color:var(--orange)">650</div>
+          <div class="kl">Capacidade Total (peças)</div>
+        </div>
+        <div class="kpi-div"></div>
+        <div class="kpi-note">
+          <i class="fa-solid fa-arrows-rotate" style="color:var(--orange);margin-right:5px"></i>
+          Ciclo contínuo — após auditoria o fluxo retorna à análise da curva automaticamente.
+        </div>
+        <div class="kpi-div"></div>
+        <div class="kpi-item">
+          <div class="kn" style="color:var(--green);font-size:13px">SemiTotable</div>
+          <div class="kl">Tipo de Produto</div>
+        </div>
+      </div>
+
+    </div><!-- /flow-section -->
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Card 1 -->
+      <div class="s-card">
+        <div class="s-card-title" style="color:var(--orange)">
+          <i class="fa-solid fa-warehouse" style="color:var(--orange)"></i>
+          Capacidade Atual M2
+        </div>
+        <div class="big-n">
+          <div class="n">650</div>
+          <div class="l">peças — capacidade total</div>
+        </div>
+        <div class="krow">
+          <div class="krow-label"><i class="fa-solid fa-layer-group"></i>Posições</div>
+          <div class="krow-val">26 <span>pos.</span></div>
+        </div>
+        <div class="krow">
+          <div class="krow-label"><i class="fa-solid fa-box"></i>Por posição</div>
+          <div class="krow-val">25 <span>und.</span></div>
+        </div>
+        <div class="krow">
+          <div class="krow-label"><i class="fa-solid fa-calculator"></i>Total</div>
+          <div class="krow-val">650 <span>pçs</span></div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="s-card">
+        <div class="s-card-title" style="color:var(--blue)">
+          <i class="fa-solid fa-clock-rotate-left" style="color:var(--blue)"></i>
+          Frequências Operacionais
+        </div>
+        <div class="freq-grid">
+          <div class="freq-item">
+            <div class="fi">📦</div>
+            <div class="ft">Reposição</div>
+            <div class="fv">Semanal</div>
+          </div>
+          <div class="freq-item">
+            <div class="fi">📊</div>
+            <div class="ft">Indicador</div>
+            <div class="fv">Diário</div>
+          </div>
+          <div class="freq-item" style="grid-column:span 2">
+            <div class="fi">✅</div>
+            <div class="ft">Auditoria</div>
+            <div class="fv">A cada 2 dias</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="s-card">
+        <div class="s-card-title" style="color:var(--green)">
+          <i class="fa-solid fa-bullseye" style="color:var(--green)"></i>
+          Objetivo Operacional
+        </div>
+        <div class="obj-item"><div class="obj-dot" style="background:var(--orange)"></div>Redução de deslocamentos operacionais</div>
+        <div class="obj-item"><div class="obj-dot" style="background:var(--blue)"></div>Ganho de produtividade na área</div>
+        <div class="obj-item"><div class="obj-dot" style="background:var(--green)"></div>Maior disponibilidade de itens críticos</div>
+        <div class="obj-item"><div class="obj-dot" style="background:#7C3AED"></div>Controle e rastreabilidade contínuos</div>
+      </div>
+
+    </div><!-- /sidebar -->
+
+  </div><!-- /main-content -->
+
+</div><!-- /page -->
+
+<script>
+// Draw return path based on actual rendered positions of step cards
+window.addEventListener('load', function() {
+  const wrapper = document.getElementById('trackWrapper');
+  const cells   = wrapper.querySelectorAll('.step-cell');
+  const svg     = document.getElementById('returnSvg');
+  const wRect   = wrapper.getBoundingClientRect();
+
+  const first = cells[0].querySelector('.step-card').getBoundingClientRect();
+  const last  = cells[cells.length - 1].querySelector('.step-card').getBoundingClientRect();
+
+  // relative to wrapper
+  const x1 = first.left  - wRect.left + 18;          // left inner of card 1
+  const x2 = last.right  - wRect.left - 18;           // right inner of card 6
+  const totalW = wRect.width;
+  const svgH   = 48;
+
+  // Update viewBox
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${svgH}`);
+
+  const yDown = 6;   // top of return path
+  const yMid  = 30;  // horizontal bottom bar y
+
+  // right leg (down from card 6)
+  const legRight = document.getElementById('legRight');
+  legRight.setAttribute('x1', x2); legRight.setAttribute('y1', yDown);
+  legRight.setAttribute('x2', x2); legRight.setAttribute('y2', yMid);
+
+  // bottom bar
+  const legBottom = document.getElementById('legBottom');
+  legBottom.setAttribute('x1', x2); legBottom.setAttribute('y1', yMid);
+  legBottom.setAttribute('x2', x1); legBottom.setAttribute('y2', yMid);
+
+  // left leg (up to card 1)
+  const legLeft = document.getElementById('legLeft');
+  legLeft.setAttribute('x1', x1); legLeft.setAttribute('y1', yMid);
+  legLeft.setAttribute('x2', x1); legLeft.setAttribute('y2', yDown);
+
+  // add arrowhead at top of left leg pointing up
+  const arrow = document.createElementNS('http://www.w3.org/2000/svg','line');
+  arrow.setAttribute('x1', x1); arrow.setAttribute('y1', yDown + 1);
+  arrow.setAttribute('x2', x1); arrow.setAttribute('y2', yDown);
+  arrow.setAttribute('stroke','#1A56DB'); arrow.setAttribute('stroke-width','1.5');
+  arrow.setAttribute('marker-end','url(#arrowBack)');
+  svg.appendChild(arrow);
+
+  // label
+  const lbl = document.getElementById('cycleLabel');
+  lbl.setAttribute('x', (x1 + x2) / 2);
+});
+</script>
+
+</body>
+</html>
